@@ -1,0 +1,126 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ozon-brand-guard"
+version = "0.1.0"
+description = "Compliant Ozon seller monitoring and brand protection service"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = { text = "MIT" }
+authors = [{ name = "ozon-brand-guard contributors" }]
+dependencies = [
+    "aiosqlite>=0.20,<1",
+    "alembic>=1.14,<2",
+    "APScheduler>=3.11,<4",
+    "asyncpg>=0.30,<1",
+    "fastapi>=0.115,<1",
+    "httpx>=0.28,<1",
+    "Jinja2>=3.1,<4",
+    "Pillow>=11,<13",
+    "pydantic>=2.10,<3",
+    "pydantic-settings>=2.7,<3",
+    "python-multipart>=0.0.20,<1",
+    "SQLAlchemy>=2.0.36,<3",
+    "tenacity>=9,<10",
+    "uvicorn[standard]>=0.34,<1",
+]
+
+[project.optional-dependencies]
+pdf = [
+    "reportlab>=4.2,<5",
+]
+dev = [
+    "mypy>=1.14,<2",
+    "pytest>=8.3,<9",
+    "pytest-asyncio>=0.25,<1",
+    "pytest-cov>=6,<7",
+    "ruff>=0.9,<1",
+]
+security = [
+    "bandit==1.8.6",
+    "pip-audit==2.9.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+extend-exclude = ["alembic/versions"]
+
+[tool.ruff.lint]
+select = [
+    "E",
+    "F",
+    "I",
+    "B",
+    "UP",
+    "ASYNC",
+    "S",
+    "A",
+    "C4",
+    "DTZ",
+    "G",
+    "PIE",
+    "PT",
+    "RET",
+    "RUF",
+]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"alembic/*.py" = ["INP001"]
+"tests/**/*.py" = ["S101", "S106"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+pretty = true
+show_error_codes = true
+plugins = ["pydantic.mypy"]
+exclude = ["alembic/versions"]
+
+[[tool.mypy.overrides]]
+module = ["apscheduler.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = [
+    "-ra",
+    "--strict-config",
+    "--strict-markers",
+    "--basetemp=work/pytest",
+    "--cov=app",
+    "--cov-report=term-missing",
+    "--cov-fail-under=85",
+]
+asyncio_mode = "auto"
+cache_dir = "work/.pytest_cache"
+markers = [
+    "postgres: requires an explicitly configured disposable PostgreSQL database",
+    "e2e: requires a running phase-ten Docker deployment",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["app"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+exclude_also = [
+    "if TYPE_CHECKING:",
+    "if __name__ == .__main__.:",
+]
+
+[tool.bandit]
+exclude_dirs = [".git", ".venv", "tests", "work", "storage"]
+skips = ["B101"]

@@ -1,0 +1,3 @@
+offer_id,ozon_product_id,sku,name,brand,product_url,primary_image_url,current_price,previous_price,minimum_price,currency,stock,is_active,monitoring_enabled,repricing_enabled
+offer-demo-001,,SKU-DEMO-001,Demo Brand Backpack,Demo Brand,https://example.invalid/products/demo-001,https://example.invalid/images/demo-001.jpg,3999.00,,3499.00,RUB,12,true,true,false
+offer-demo-002,,SKU-DEMO-002,Demo Brand Bottle,Demo Brand,https://example.invalid/products/demo-002,https://example.invalid/images/demo-002.jpg,1299.50,1399.50,1099.00,RUB,24,true,true,false

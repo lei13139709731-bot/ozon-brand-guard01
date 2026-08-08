@@ -1,0 +1,103 @@
+name: ozon-brand-guard
+
+services:
+  postgres:
+    image: postgres:17.6-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ozon_brand_guard}
+      POSTGRES_USER: ${POSTGRES_USER:-ozon_guard}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?请在 .env.production 中设置 POSTGRES_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\"",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+    restart: unless-stopped
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - backend
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      APP_ENV: production
+      DEBUG: "false"
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      SECRET_KEY: ${SECRET_KEY:?请在 .env.production 中设置 SECRET_KEY}
+      ADMIN_API_TOKEN: ${ADMIN_API_TOKEN:?请在 .env.production 中设置 ADMIN_API_TOKEN}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:?请在 .env.production 中设置 ADMIN_PASSWORD_HASH}
+      ADMIN_SESSION_SECURE_COOKIE: "true"
+      ADMIN_SESSION_HTTPONLY: "true"
+      ADMIN_SESSION_SAMESITE: ${ADMIN_SESSION_SAMESITE:-lax}
+      DATABASE_URL: ${DATABASE_URL:?请在 .env.production 中设置 DATABASE_URL}
+      FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1}
+      OZON_API_ENABLED: "false"
+      OZON_ALLOW_REAL_NETWORK: "false"
+      OZON_READ_ONLY_MODE: "true"
+      OZON_LIVE_MODE: "false"
+      REPRICING_DRY_RUN: "true"
+      REMOTE_IMAGE_DOWNLOAD_ENABLED: "false"
+      EVIDENCE_STORAGE_PATH: /app/storage/evidence
+      REPORT_STORAGE_PATH: /app/storage/reports
+      UPLOAD_STORAGE_PATH: /app/storage/uploads
+      IMAGE_CACHE_PATH: /app/storage/image-cache
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${APP_BIND_ADDRESS:-127.0.0.1}:${APP_PORT:-8000}:8000"
+    volumes:
+      - storage-data:/app/storage
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    init: true
+    networks:
+      - backend
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=3).read()",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+networks:
+  backend:
+    internal: true
+
+volumes:
+  postgres-data:
+  storage-data:

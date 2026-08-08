@@ -1,0 +1,49 @@
+Ozon Brand Guard Windows 一键运行版
+====================================
+
+一、启动
+
+1. 解压完整下载包。
+2. 双击 OzonBrandGuard.exe。
+3. 首次启动会弹出窗口，请设置管理员密码：至少 16 位，并包含大写字母、小写字母、数字和符号。
+4. 数据库迁移完成并启动成功后，程序会自动打开：
+   http://127.0.0.1:8000/admin
+5. 用户名固定为：admin
+6. 使用首次启动时设置的密码登录。
+
+无需安装 Python、Docker 或 PostgreSQL。请保持黑色运行窗口开启；关闭窗口或按 Ctrl+C
+即可停止程序。程序只监听本机 127.0.0.1，不要通过端口转发暴露到公网。
+
+二、本地数据
+
+数据库、管理员配置、证据和报告默认保存在：
+%LOCALAPPDATA%\OzonBrandGuard
+
+portable-config.json 只保存随机密钥、API 管理令牌和管理员密码的 PBKDF2 哈希，不保存
+管理员明文密码。请不要把这个文件发送给他人。备份时应在程序停止后备份整个目录。
+
+如果忘记管理员密码：先关闭程序，把 portable-config.json 改名为
+portable-config.backup.json，再次双击程序并设置新密码。数据库和证据不会因此删除，
+但旧登录会话会失效。确认新密码可用后，安全保管或删除旧配置备份。
+
+三、安全边界
+
+此版本仅用于本机测试，固定保持：
+
+OZON_ALLOW_REAL_NETWORK=false
+OZON_READ_ONLY_MODE=true
+OZON_LIVE_MODE=false
+REPRICING_DRY_RUN=true
+REMOTE_IMAGE_DOWNLOAD_ENABLED=false
+
+它不会连接真实 Ozon、不会修改真实价格、不会自动投诉、不会自动提交申诉，也不会
+自动批准事件。管理后台中的调价仅为 dry-run 模拟。
+
+四、常见问题
+
+1. 端口 8000 被占用：关闭另一个 OzonBrandGuard 窗口或占用 8000 端口的程序后重试。
+2. Windows SmartScreen 提示：本项目当前没有商业代码签名证书。只使用从受信任 GitHub
+   Actions artifact 下载并核对 SHA-256 的文件；不要运行来源不明的副本。
+3. 启动失败：查看黑色窗口中的中文错误，不要删除 SQLite 数据库或 storage 目录。
+4. 管理后台打不开：确认运行窗口仍然开启，然后访问
+   http://127.0.0.1:8000/health/ready 。

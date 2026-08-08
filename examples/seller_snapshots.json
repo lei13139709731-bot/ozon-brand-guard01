@@ -1,0 +1,22 @@
+{
+  "snapshots": [
+    {
+      "offer_id": "offer-demo-001",
+      "sku": "SKU-DEMO-001",
+      "seller_external_id": "seller-demo-003",
+      "seller_name": "JSON Demo Seller",
+      "seller_url": "https://example.invalid/sellers/demo-003",
+      "price": "3899.00",
+      "currency": "RUB",
+      "stock_status": "in_stock",
+      "offer_url": "https://example.invalid/offers/demo-003",
+      "title": "Demo Brand Backpack",
+      "description": "Authorized, manually supplied JSON demonstration snapshot",
+      "brand": "Demo Brand",
+      "image_url": "https://example.invalid/images/demo-seller-003.jpg",
+      "captured_at": "2026-07-23T08:10:00+00:00",
+      "source": "authorized_manual_export",
+      "source_reference": "operator-ticket-003"
+    }
+  ]
+}
